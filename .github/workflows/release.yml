@@ -1,0 +1,24 @@
+name: Publish 1.0.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Package the VISE script and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          grep -q '1.0.0 ready' scripts/moses_sanchez.luau
+          zip -X Moses-Courtesy-Ride-1.0.0.zip scripts/moses_sanchez.luau
+          unzip -t Moses-Courtesy-Ride-1.0.0.zip
+          gh release create v1.0.0 Moses-Courtesy-Ride-1.0.0.zip --target "$GITHUB_SHA" --title "Moses' Courtesy Ride 1.0.0" --notes "Automatic Sanchez replacement after a delivery at Moses in Port Gellhorn. Requires VISE with Luau. Extract the attached mod ZIP into LARP/bin. Replace any previous moses_sanchez.luau. No hotkeys or configuration required."
